@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emotion-Aware Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f3f3;
+            margin: 0;
+            padding: 0;
+        }
+        #chat-container {
+            width: 500px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+        #chat {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .message {
+            margin: 10px 0;
+        }
+        .user {
+            text-align: right;
+        }
+        .bot {
+            text-align: left;
+        }
+        #input {
+            width: 75%;
+            padding: 10px;
+        }
+        #send {
+            width: 20%;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <h2>Emotion-Aware Chatbot</h2>
+        <div id="chat"></div>
+        <input type="text" id="input" placeholder="Type a message..." />
+        <button id="send">Send</button>
+    </div>
+
+    <script>
+        document.getElementById("send").onclick = function() {
+            const inputBox = document.getElementById("input");
+            const input = inputBox.value;
+            if (!input.trim()) return;
+
+            const chat = document.getElementById("chat");
+            chat.innerHTML += `<div class="message user"><strong>You:</strong> ${input}</div>`;
+            inputBox.value = "";
+
+            fetch("/get_response", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `message=${encodeURIComponent(input)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                chat.innerHTML += `<div class="message bot"><strong>Shylpiee (${data.emotion}):</strong> ${data.response}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+
+                if (data.exit) {
+                    inputBox.disabled = true;
+                    document.getElementById("send").disabled = true;
+                }
+            });
+        };
+    </script>
+</body>
+</html>
